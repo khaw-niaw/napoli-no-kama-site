@@ -1,718 +1,762 @@
-/* ============================================================
-   NAPOLI NO KAMA THAILAND — style.css
-   DESIGN.md（05_Projects/NAPOLI NO KAMA/DESIGN.md）準拠
-   モバイルファースト（576 / 768 / 992 / 1200）
-   ============================================================ */
-
-/* === BASE === */
+@charset "UTF-8";
 
 :root {
-  --paper:      #FFFFFF; /* 2026-08-26 ちえと指示で #FAFAF7 → 白 */
-  --panel:      #F3EDE4;
-  --ink:        #1C1C1A;
-  --ink-muted:  #7A7168;
-  --accent:     #DE8F4E;
-  --accent-sub: #A0522D;
-  --ink-dark:   #211916;
-  --line:       #E2D8CC;
+  --accent: #DE8F4E;
+  --terracotta: #A0522D;
+  --paper: #FFFFFF;
+  --ink: #211915;
+  --panel: #F1EFEC;
+  --line: #C9C3BE;
+  --muted: #6B625D;
+  --dark: var(--ink);
   --line-green: #06C755;
-  --grab-green: #00B14F;
-  --shopee-orange: #EE4D2D;
-  --font-jp: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
-  --font-th: 'IBM Plex Sans Thai', 'Noto Sans Thai', sans-serif;
-  --gutter: clamp(20px, 5vw, 64px);
+  /* メニューブックのフォントをWeb用に置き換えた（2026-11-11）：本文＝源ノ角ゴシック（Noto Sans JP）、見出し＝源ノ明朝（Noto Serif JP）、価格・英字＝Avenirの代わりにNunito Sans */
+  --font-main: "Noto Sans JP", sans-serif;
+  --font-head: "Noto Serif JP", serif;
+  --font-number: "Nunito Sans", "Noto Sans JP", sans-serif;
+  --side: clamp(20px, 5vw, 72px);
+  --max: 1200px;
+  --ease: 260ms cubic-bezier(.22, 1, .36, 1);
 }
 
-* { box-sizing: border-box; }
-
-/* hidden属性を常に優先する（.btn等のdisplay指定に負けないため） */
-[hidden] { display: none !important; }
-
-html, body { margin: 0; padding: 0; }
-
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-jp);
-  -webkit-font-smoothing: antialiased;
-  line-break: strict;
-  overflow-wrap: anywhere;
-}
-
-/* タイ語版（フェーズ3）用スコープ。日本語版のデザインは変えない */
-html[lang="th"] body {
-  font-family: var(--font-th);
-  letter-spacing: 0;
-}
-html[lang="th"] p { line-height: 2.1; }
-
-a { color: var(--ink); text-decoration: none; }
-a:hover { color: var(--accent-sub); }
-button { font: inherit; cursor: pointer; }
-img { max-width: 100%; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-}
-
-.page {
-  background: var(--paper);
+  margin: 0;
   overflow-x: clip;
-  padding-bottom: 84px; /* 固定バーの逃げ。768px以上では固定バーごと解除する */
   color: var(--ink);
-}
-
-.container { max-width: 1200px; margin: 0 auto; }
-
-/* === COMPONENTS === */
-
-/* --- Header --- */
-.site-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px var(--gutter);
-  max-width: 1200px;
-  margin: 0 auto;
-}
-.site-header__brand { display: flex; align-items: center; gap: 14px; }
-.site-header__logo { width: 46px; height: 46px; flex-shrink: 0; }
-.site-header__names { display: flex; flex-direction: column; gap: 1px; }
-.site-header__en { font-weight: 900; font-size: 15px; letter-spacing: 0.14em; white-space: nowrap; }
-.site-header__jp { font-size: 11px; color: var(--ink-muted); letter-spacing: 0.08em; white-space: nowrap; }
-/* グローバルメニュー（2026-08-27新設：トップ／メニュー／お店を探す＋言語設定） */
-.site-header__nav { margin-left: auto; display: flex; align-items: center; gap: 22px; }
-.site-header__link {
-  position: relative;
-  font-size: 14px;
-  padding: 12px 0;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-.site-header__link:hover { color: var(--ink); }
-/* 現在地：色と太さで示し、下に短いアクセント線を引く */
-.site-header__link--active { color: var(--ink); font-weight: 700; }
-.site-header__link--active::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 6px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.lang-switch { flex-shrink: 0; }
-
-/* モバイル：1行目＝ロゴ＋言語設定、2行目＝メニュー（3項目とも隠さず出す） */
-@media (max-width: 767px) {
-  .site-header { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
-  .site-header__brand { flex: 1 1 auto; min-width: 0; }
-  .lang-switch { order: 2; }
-  .site-header__nav {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    margin-top: 8px;
-    gap: 0;
-    justify-content: space-between;
-    border-top: 1px solid var(--line);
-  }
-  .site-header__link { padding: 13px 0; font-size: 15px; }
-  .site-header__link--active::after { bottom: 7px; }
-}
-
-/* 375px幅でも1行目が収まるようブランド名を詰める */
-@media (max-width: 575px) {
-  .site-header__logo { width: 40px; height: 40px; }
-  .site-header__brand { gap: 10px; }
-  .site-header__en { font-size: 13px; letter-spacing: 0.1em; }
-  .site-header__jp { font-size: 10px; }
-}
-
-/* --- 言語スイッチ --- */
-.lang-switch {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
-}
-.lang-switch__item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 40px;
-  font-size: 13px;
-}
-.lang-switch__item + .lang-switch__item { border-left: 1px solid var(--line); }
-.lang-switch__item--active { font-weight: 700; background: var(--ink); color: #FFFFFF; }
-.lang-switch__item--soon { color: var(--line); cursor: default; }
-
-/* --- ボタン --- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 0 24px;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  border: none;
-}
-.btn--line { background: var(--line-green); color: #FFFFFF; }
-.btn--line:hover { color: #FFFFFF; opacity: 0.92; }
-.btn--dark { background: var(--ink); color: #FFFFFF; }
-.btn--dark:hover { color: #FFFFFF; opacity: 0.92; }
-.btn--outline { border: 1.5px solid var(--ink); color: var(--ink); background: #FFFFFF; }
-.btn--ghost { border: 1.5px solid var(--line); background: #FFFFFF; }
-.btn--grab { border: 1.5px solid var(--line); background: #FFFFFF; color: var(--grab-green); font-style: italic; letter-spacing: -0.01em; }
-.btn--grab:hover { color: var(--grab-green); }
-.btn--lineman { border: 1.5px solid var(--line); background: #FFFFFF; color: var(--line-green); }
-.btn--lineman:hover { color: var(--line-green); }
-.btn--shopee { border: 1.5px solid var(--line); background: #FFFFFF; color: var(--shopee-orange); }
-.btn--shopee:hover { color: var(--shopee-orange); }
-.btn--disabled { border: 1.5px solid var(--line); color: var(--ink-muted); font-size: 14px; font-weight: 500; cursor: default; }
-
-/* --- セクション見出し --- */
-/* 2026-08-26 極小サイズ＋字間ベタ広げ（11px/0.28em）はテンプレート然として見えるため、
-   読める大きさ・自然な字間に変更。英語ラベルのeyebrowはHTML側から削除済み */
-.eyebrow {
-  margin: 0 0 10px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--accent-sub);
-}
-.hero .eyebrow { font-size: 17px; margin-bottom: 14px; }
-.section-title {
-  margin: 0;
-  font-weight: 900;
-  font-size: clamp(30px, 6vw, 52px);
-  letter-spacing: 0.02em;
-}
-.section-lead {
-  margin: 10px 0 0;
-  font-size: 16px;
-  line-height: 1.9;
-  color: var(--ink-muted);
-}
-
-/* --- プレースホルダ（写真・地図の仮表示） --- */
-.ph {
-  background: repeating-linear-gradient(45deg, var(--panel), var(--panel) 8px, #EDE4D6 8px, #EDE4D6 16px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ph--light {
-  background: repeating-linear-gradient(45deg, var(--paper), var(--paper) 8px, #EFE9DE 8px, #EFE9DE 16px);
-}
-.ph__label {
-  font-family: monospace;
-  font-size: 11px;
-  color: var(--ink-muted);
-  background: rgba(255, 255, 255, 0.85);
-  padding: 4px 8px;
-  border-radius: 6px;
-}
-
-/* --- Hero（トップ） --- */
-.hero {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: clamp(8px, 2vw, 32px) var(--gutter) clamp(40px, 6vw, 80px);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
-}
-.hero__photo {
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
-  display: flex;
-  /* 写真のフチを白背景へフェードさせて馴染ませる（2026-08-26） */
-  margin: calc(-1 * clamp(8px, 2vw, 32px)) calc(-0.4 * var(--gutter)) 0 calc(-1 * var(--gutter));
-  -webkit-mask-image: radial-gradient(closest-side, #000 62%, rgba(0, 0, 0, 0) 100%);
-  mask-image: radial-gradient(closest-side, #000 62%, rgba(0, 0, 0, 0) 100%);
-}
-.hero__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* プレースホルダ表示時（写真読込失敗）はマスクを外し従来の枠に戻す */
-.hero__photo.ph {
-  background: var(--panel);
-  border-radius: 12px;
-  margin: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-@media (min-width: 992px) {
-  .hero { grid-template-columns: 1.25fr 1fr; align-items: stretch; }
-  .hero__photo { aspect-ratio: auto; min-height: 560px; height: 100%; }
-  .hero__body { align-self: center; }
-}
-.hero__body { display: flex; flex-direction: column; gap: 20px; }
-.hero__title {
-  margin: 0;
-  font-weight: 900;
-  font-size: clamp(38px, 6.5vw, 72px);
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-}
-.hero__title .nowrap { white-space: nowrap; }
-.hero__lead {
-  margin: 14px 0 0;
-  font-size: 16px;
-  line-height: 2;
-  color: var(--ink-muted);
-  max-width: 34em;
-}
-
-/* --- エリア選択＝注文導線 --- */
-.order-hub {
-  background: #FFFFFF;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.order-hub__label {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: var(--ink-muted);
-}
-.order-hub__note { margin: 0; font-size: 13px; line-height: 1.9; color: var(--ink-muted); }
-
-/* エリアリンク（→ /stores の各県セクションへ遷移） */
-.order-area {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
   background: var(--paper);
-  transition: border-color 0.15s, background 0.15s;
-}
-.order-area:hover { border-color: var(--ink); color: var(--ink); }
-.order-area__main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.order-area__name { font-size: 16px; font-weight: 700; }
-.order-area__stores { font-size: 12px; color: var(--ink-muted); }
-.order-area__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent-sub);
-  margin-top: 2px;
-}
-.order-area__badge::before {
-  content: "";
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--accent-sub);
-  flex-shrink: 0;
-}
-.order-area__arrow {
-  margin-left: auto;
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-.order-area:hover .order-area__arrow { color: var(--ink); }
-
-/* --- セクション共通 --- */
-.section { padding: clamp(48px, 8vw, 100px) var(--gutter); }
-.section--panel { background: var(--panel); }
-.section--narrow { max-width: 860px; margin: 0 auto; padding: clamp(48px, 8vw, 110px) var(--gutter); }
-.section__cta { margin-top: 24px; display: flex; }
-
-/* --- メニューカード（ランキング・一覧共通） --- */
-.menu-card {
-  background: #FFFFFF;
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.menu-card__photo { position: relative; aspect-ratio: 1 / 1; background: var(--paper); }
-.menu-card__photo img {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%; object-fit: cover;
-}
-.menu-card__photo--ph { position: relative; aspect-ratio: 1 / 1; }
-.menu-card__rank {
-  position: absolute; top: 8px; left: 8px;
-  background: #FFFFFF; color: var(--ink);
-  font-weight: 700; font-size: 11px; letter-spacing: 0.08em;
-  padding: 4px 8px; border-radius: 6px;
-  border: 1px solid var(--line);
-}
-.menu-card__rank--featured {
-  top: 12px; left: 12px;
-  background: var(--ink-dark); color: #FFFFFF;
-  font-size: 13px; letter-spacing: 0.1em;
-  padding: 6px 12px; border-radius: 8px;
-  border: none;
-}
-/* 2026-08-27 商品・カテゴリの英語併記はEN/TH翻訳ページ側で扱う方針となり、日本語版から削除。
-   併記行がなくなったぶん和名と価格の間隔を空ける */
-.menu-card__body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
-.menu-card__body--featured { padding: 14px 16px 16px; gap: 8px; }
-.menu-card__jp { font-size: 15px; font-weight: 700; line-height: 1.5; }
-.menu-card__body--featured .menu-card__jp { font-size: 17px; }
-.menu-card__price { font-size: 15px; font-weight: 700; color: var(--accent); }
-.menu-card__body--featured .menu-card__price { font-size: 18px; }
-.menu-card__price--rl { font-weight: 500; color: var(--ink); font-size: 14px; margin-top: 4px; }
-.menu-card__price--rl strong { font-weight: 700; color: var(--accent); }
-.menu-card__price--rl span { color: var(--ink-muted); }
-
-/* --- ランキンググリッド（トップ） --- */
-.ranking-grid {
-  margin-top: 28px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 14px;
-  align-items: stretch;
-}
-.ranking-grid__sub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-
-/* --- CRAFTリスト（なぜ、この一枚なのか） --- */
-.craft-creed {
-  margin: 28px 0 0;
-  padding-left: 20px;
-  border-left: 2px solid var(--accent-sub);
-  font-size: clamp(18px, 3vw, 22px);
-  font-weight: 700;
-  line-height: 1.9;
-  letter-spacing: 0.04em;
-}
-.craft-note {
-  margin: 18px 0 0;
+  font-family: var(--font-main);
   font-size: 16px;
-  line-height: 2;
-  color: var(--ink-muted);
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
 }
-.craft-list { margin-top: 36px; display: flex; flex-direction: column; }
-.craft-item { display: flex; gap: clamp(20px, 3vw, 32px); padding: 26px 0; border-top: 1px solid var(--line); }
-.craft-item:last-child { border-bottom: 1px solid var(--line); }
-.craft-item__no {
-  font-weight: 900; font-size: clamp(30px, 5vw, 44px); line-height: 1;
-  color: var(--accent-sub);
-  flex-shrink: 0; padding-top: 0; min-width: 1.6em;
-}
-.craft-item__title { margin: 0 0 8px; font-weight: 700; font-size: 19px; letter-spacing: 0.04em; }
-.craft-item__text { margin: 0; font-size: 16px; line-height: 2; color: var(--ink); }
+html[lang="th"] body { font-family: "Noto Sans Thai", sans-serif; line-height: 2; }
+html[lang="th"] h1, html[lang="th"] h2, html[lang="th"] h3,
+html[lang="th"] .hero-name { font-family: "Noto Sans Thai", sans-serif; letter-spacing: 0; line-height: 1.9; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; font: inherit; }
+a, button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.skip-link { position: fixed; z-index: 2000; top: 12px; left: 12px; padding: 10px 18px; background: var(--paper); transform: translateY(-160%); }
+.skip-link:focus { transform: none; }
+.section-pad { padding: clamp(80px, 12vw, 176px) var(--side); }
+.section-heading { max-width: var(--max); margin: 0 auto clamp(48px, 8vw, 104px); }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.32; letter-spacing: .04em; }
+h2 { margin-bottom: 0; font-size: clamp(30px, 7vw, 56px); font-weight: 700; letter-spacing: .03em; }
+h2 span, h1 span { display: block; white-space: nowrap; }
 
-/* --- 店舗プレビュー（トップ） --- */
-/* トップの店舗プレビュー：5店舗すべてを写真付きで並べる（2026-08-28刷新）。
-   旧版はパタヤ店1枚＋「5店舗展開中」の数字だったが、
-   バンコクの読者が自分の店を見つけられず離脱する懸念があるため全店表示に変更。
-   並び順はバンコク→パトゥムターニー→チョンブリ＝人口の多い順で、
-   横スクロール時に最初に見えるのがバンコク2店になる。 */
-.stores-strip {
-  margin-top: 28px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(172px, 1fr);
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  padding-bottom: 8px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-}
-.stores-strip__card {
-  background: #FFFFFF;
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  scroll-snap-align: start;
-  color: var(--ink);
-}
-.stores-strip__card:hover { color: var(--ink); }
-.stores-strip__photo { aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }
-.stores-strip__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.stores-strip__body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 3px; }
-.stores-strip__name { font-size: 15px; font-weight: 700; line-height: 1.5; }
-.stores-strip__area { font-size: 13px; color: var(--ink-muted); }
-.stores-strip__badge {
-  margin-top: 5px;
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 12px; font-weight: 700; color: var(--accent-sub);
-}
-.stores-strip__badge::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--accent-sub); flex-shrink: 0;
-}
-/* 5枚が並びきる幅では横スクロールをやめて均等グリッドにする */
-@media (min-width: 992px) {
-  .stores-strip {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(5, 1fr);
-    overflow-x: visible;
-    padding-bottom: 0;
-  }
-}
-
-/* --- 店舗カード（stores） --- */
-/* 店舗番号（01〜05）。英語ラベル用途は2026-08-27に廃止し、番号表示のみ */
-.store-tag { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-muted); }
-.store-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent-sub); }
-.store-badge::before {
-  content: ""; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--accent-sub);
-}
-.store-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 14px;
-}
-.store-card {
-  background: #FFFFFF;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.store-card__photo {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-}
-.store-card__photo img {
+.site-header {
   position: absolute;
-  inset: 0;
+  z-index: 100;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.store-card__body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.store-card__name { margin: 0; font-weight: 700; font-size: 19px; letter-spacing: 0.02em; }
-.store-dl { font-size: 14px; line-height: 2.1; }
-.store-dl__row { display: flex; gap: 12px; }
-.store-dl__label { color: var(--ink-muted); flex-shrink: 0; width: 5em; }
-.store-dl__todo { font-family: monospace; font-size: 13px; }
-.store-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: auto; /* ボタン群を全カードの下端に揃える */
-  padding-top: 6px;
-}
-.store-actions .btn {
-  min-height: 46px;
-  font-size: 14px;
-  padding: 0 14px;
-}
-/* 注文チャネルのグループ（直接注文／デリバリーアプリ） */
-.store-order { display: flex; flex-direction: column; gap: 8px; }
-.store-order__label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--ink-muted);
-}
-.store-order__btns { display: flex; flex-wrap: wrap; gap: 10px; }
-.store-order__btns .btn { flex: 1 1 auto; min-width: 150px; }
-.store-order__note {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.8;
-  color: var(--accent-sub);
-}
-
-/* --- サブページHero --- */
-.subhero {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: clamp(24px, 5vw, 64px) var(--gutter) clamp(28px, 4vw, 48px);
-}
-.subhero__title { margin: 0; font-weight: 900; font-size: clamp(34px, 7vw, 60px); letter-spacing: 0.02em; }
-.subhero__lead { margin: 12px 0 0; font-size: 16px; line-height: 2; color: var(--ink-muted); max-width: 38em; }
-.subhero__notes {
-  margin-top: 18px;
-  padding: 14px 18px;
-  background: var(--panel);
-  border-radius: 10px;
-  max-width: 46em;
-}
-.subhero__notes p { margin: 0; font-size: 13px; line-height: 2; color: var(--ink-muted); }
-
-/* --- メニュー一覧（menu） --- */
-.menu-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--gutter) clamp(56px, 8vw, 100px);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(36px, 5vw, 56px);
-}
-.menu-cat__head {
-  display: flex; align-items: baseline; gap: 12px;
-  border-bottom: 1px solid var(--line); padding-bottom: 12px;
-}
-.menu-cat__title { margin: 0; font-weight: 900; font-size: clamp(21px, 4vw, 28px); letter-spacing: 0.03em; }
-.menu-cat__grid {
-  margin-top: 18px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
-  gap: 14px;
-}
-
-/* --- LINEセクション --- */
-.line-cta {
-  background: #FFFFFF;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: clamp(24px, 5vw, 44px);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
+  grid-template-columns: 72px 1fr auto;
   align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: var(--paper);
 }
-.line-cta__qr {
-  width: 120px; height: 120px; border-radius: 10px;
-  flex-shrink: 0;
-}
-.line-cta__body { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 12px; }
-.line-cta__title { margin: 0; font-weight: 900; font-size: clamp(24px, 5vw, 36px); letter-spacing: 0.02em; }
-.line-cta__text { margin: 0; font-size: 16px; line-height: 2; color: var(--ink-muted); }
-.line-cta__btn { align-self: flex-start; min-height: 52px; padding: 0 28px; font-size: 17px; }
+.brand { width: 64px; height: 64px; }
+.brand img { width: 100%; height: 100%; object-fit: contain; }
+.language-switch { display: flex; align-items: center; gap: 10px; }
+.language-switch a { display: grid; min-height: 44px; place-items: center; font-weight: 700; }
+.language-switch a:not([aria-current]) { display: none; }
+.desktop-nav { display: none; }
+.menu-toggle { width: 48px; height: 48px; padding: 12px; border: 0; background: transparent; cursor: pointer; }
+.menu-toggle span { display: block; width: 24px; height: 2px; margin: 5px 0; background: currentColor; transition: transform var(--ease), opacity var(--ease); }
+.menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.mobile-menu { position: fixed; z-index: 90; inset: 0; padding: 112px 24px 96px; background: var(--paper); color: var(--ink); overflow-y: auto; }
+.mobile-menu a { display: flex; min-height: 64px; align-items: center; border-bottom: 1px solid var(--line); font-size: clamp(22px, 6vw, 32px); font-weight: 700; }
 
-/* --- Footer --- */
-.site-footer {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--gutter) 40px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  align-items: center;
-}
-.site-footer__logo { width: 36px; height: 36px; }
-.site-footer__text { margin: 0; font-size: 12px; line-height: 1.9; color: var(--ink-muted); }
-.site-footer__lang { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 12px; }
-.site-footer__lang-label { color: var(--ink-muted); margin-right: 6px; }
-.site-footer__lang-item { padding: 10px 8px; }
-.site-footer__lang-item--active { font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--ink); }
-.site-footer__lang-item--soon { color: var(--line); cursor: default; }
-.site-footer__lang-note { font-size: 11px; color: var(--ink-muted); margin-left: 4px; }
+.hero { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; color: var(--paper); background: var(--dark); }
+.hero-image, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-image { object-fit: cover; object-position: 58% center; }
+.hero-shade { background: linear-gradient(180deg, rgba(15, 10, 8, .5) 0%, rgba(15, 10, 8, .08) 42%, rgba(15, 10, 8, .78) 100%); }
+.hero-content { position: relative; z-index: 1; width: 100%; padding: 88px 20px 164px; text-align: center; }
+.hero-logo { width: clamp(104px, 28vw, 160px); margin: 0 auto 10px; }
+.hero-name { margin-bottom: 20px; font-size: clamp(20px, 5vw, 28px); font-weight: 700; letter-spacing: .18em; }
+.hero h1 { margin: 0; font-size: clamp(48px, 13vw, 88px); font-weight: 700; letter-spacing: .08em; text-shadow: 0 2px 24px rgba(0,0,0,.4); }
+.hero-actions { position: absolute; z-index: 2; bottom: 20px; left: 16px; right: 16px; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid rgba(255,255,255,.7); background: rgba(23,18,16,.62); backdrop-filter: blur(10px); }
+.hero-actions a, .hero-actions button { min-height: 68px; display: grid; place-items: center; padding: 8px; border: 0; border-right: 1px solid rgba(255,255,255,.5); color: var(--paper); background: transparent; font-weight: 700; cursor: pointer; text-align: center; }
+.hero-actions > :last-child { border-right: 0; }
+.hero-actions a:hover, .hero-actions button:hover { background: var(--accent); color: var(--dark); }
 
-/* --- 固定ボトムバー --- */
-.fixed-bar {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  background: rgba(255, 255, 255, 0.96);
-  border-top: 1px solid var(--line);
-  padding: 10px clamp(16px, 4vw, 24px) calc(10px + env(safe-area-inset-bottom));
-  display: flex;
-  gap: 10px;
-  z-index: 50;
-  backdrop-filter: blur(6px);
-}
-.fixed-bar__line {
-  flex: 1.4;
-  display: flex; align-items: center; justify-content: center;
-  min-height: 48px; border-radius: 10px;
-  background: var(--line-green); color: #FFFFFF;
-  font-size: 16px; font-weight: 700;
-  max-width: 420px; margin-left: auto;
-}
-.fixed-bar__line:hover { color: #FFFFFF; opacity: 0.92; }
-.fixed-bar__order {
-  flex: 1;
-  display: flex; align-items: center; justify-content: center;
-  min-height: 48px; border-radius: 10px;
-  background: var(--ink); color: #FFFFFF;
-  font-size: 16px; font-weight: 700;
-  max-width: 300px; margin-right: auto;
-}
-.fixed-bar__order:hover { color: #FFFFFF; opacity: 0.92; }
+.routes { background: var(--paper); }
+.route-grid { max-width: var(--max); margin: 0 auto; display: grid; gap: 20px; }
+.route { position: relative; min-height: 260px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 26px; font-size: clamp(22px, 5.6vw, 30px); font-weight: 700; line-height: 1.45; transition: transform var(--ease); }
+.route:hover { transform: translateY(-4px); }
+.route-photo { min-height: 390px; color: var(--paper); }
+.route-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(17,12,10,.85)); }
+.route-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.route-photo span { position: relative; z-index: 1; }
+.route-placeholder { justify-content: space-between; background: var(--panel); }
+.route-placeholder > span { font-size: 16px; font-weight: 400; color: var(--muted); line-height: 1.8; }
+.route-placeholder b { color: var(--accent); font-family: var(--font-number); font-size: clamp(28px, 7vw, 40px); }
+.route-plain { min-height: 320px; justify-content: space-between; border: 1px solid var(--ink); background: var(--paper); }
+.route-plain strong, .route-terracotta strong { font-size: 18px; }
+.route-terracotta { min-height: 320px; justify-content: space-between; color: var(--paper); background: var(--terracotta); }
 
-/* デスクトップでは固定ボトムバーを出さない（2026-08-27 ちえと指示）。
-   768px以上ではグローバルメニューが1行に収まり「お店を探す」が常に画面上部にあるため、
-   下部の固定CTAは重複になる。モバイルでは注文導線として必須なので残す。 */
+.popular { overflow: hidden; color: var(--paper); background: var(--dark); }
+.pizza-list { max-width: var(--max); margin: 0 auto; }
+.pizza-item { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 20px; align-items: center; padding: 28px 0; border-top: 1px solid var(--muted); }
+.pizza-item:nth-child(even) { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.pizza-item:nth-child(even) .pizza-placeholder { order: 2; }
+.pizza-placeholder { aspect-ratio: 1; display: grid; place-items: center; padding: 18px; color: var(--ink); background: var(--panel); line-height: 1.7; }
+.pizza-item h3 { margin-bottom: 18px; font-size: clamp(24px, 5.5vw, 36px); }
+.pizza-item p { margin-bottom: 0; color: var(--accent); font-family: var(--font-number); font-size: clamp(18px, 3.6vw, 22px); font-weight: 700; line-height: 1.65; }
+.pizza-item p span { display: block; }
+.pizza-item small { display: block; color: var(--paper); font-family: var(--font-main); font-size: 12px; font-weight: 400; }
+.text-link, .craft-link { width: fit-content; min-height: 52px; display: flex; align-items: center; margin: 56px auto 0; padding: 4px 0; border-bottom: 3px solid var(--accent); font-size: 20px; font-weight: 700; }
+
+.craft { color: var(--paper); background: var(--dark); }
+.craft-intro { min-height: 70svh; display: flex; align-items: flex-end; background: var(--terracotta); }
+.craft-panel { position: relative; min-height: 72svh; display: flex; align-items: flex-end; padding: clamp(32px, 8vw, 96px) var(--side); overflow: hidden; color: var(--ink); background: var(--paper); }
+.craft-dark { color: var(--paper); background: var(--dark); }
+.craft-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px; text-align: center; background: var(--panel); color: var(--muted); }
+.craft-dark .craft-placeholder { background: color-mix(in srgb, var(--ink), var(--panel) 12%); color: var(--paper); }
+.craft-copy { position: relative; z-index: 1; max-width: 680px; padding: 28px; background: rgba(255,255,255,.92); }
+.craft-dark .craft-copy { background: rgba(23,18,16,.88); }
+.craft-copy h3 { margin-bottom: 18px; font-size: clamp(30px, 7vw, 52px); }
+.craft-copy p { margin-bottom: 0; font-size: clamp(17px, 3.6vw, 20px); }
+.craft-link { margin: 0 auto; padding-top: 64px; padding-bottom: 64px; border-bottom: 0; color: var(--paper); }
+
+.frozen { background: var(--paper); }
+.frozen-heading { max-width: var(--max); margin: 0 auto clamp(56px, 10vw, 112px); }
+.frozen-choices { max-width: var(--max); margin: 0 auto; display: grid; }
+.frozen-choice { min-height: 440px; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(28px, 6vw, 64px); border: 1px solid var(--ink); }
+.frozen-choice h3 { margin-bottom: 36px; font-size: clamp(26px, 6vw, 40px); }
+.frozen-choice p { max-width: 32em; }
+.frozen-choice strong { color: var(--accent); font-family: var(--font-number); font-size: clamp(28px, 6vw, 40px); }
+.frozen-choice > span { width: fit-content; min-height: 48px; display: flex; align-items: center; border-bottom: 3px solid currentColor; font-weight: 700; }
+.frozen-business { border-top: 0; color: var(--paper); background: var(--terracotta); }
+
+.party { color: var(--paper); background: var(--dark); }
+.party h2 { font-size: clamp(28px, 7.4vw, 56px); }
+.party-placeholder { min-height: 60svh; display: grid; place-items: center; padding: 32px; text-align: center; background: color-mix(in srgb, var(--ink), var(--panel) 12%); }
+.party-copy { max-width: var(--max); margin: 0 auto; }
+.party-copy h2 { margin-bottom: 56px; }
+.party-copy p { font-size: clamp(17px, 3.6vw, 20px); }
+
+.stores { background: var(--paper); }
+.store-region { max-width: var(--max); margin: 0 auto 72px; }
+.store-region h3 { padding-bottom: 16px; border-bottom: 1px solid var(--ink); font-size: clamp(24px, 5vw, 32px); }
+.store-grid { display: grid; gap: 24px; }
+.store-card { display: grid; gap: 16px; font-size: clamp(20px, 4.4vw, 26px); font-weight: 700; }
+.store-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: saturate(.82); transition: filter var(--ease), transform var(--ease); }
+.store-card:hover img { filter: saturate(1); transform: scale(.985); }
+
+.news { background: var(--panel); }
+.news-list { max-width: var(--max); margin: 0 auto; border-top: 1px solid var(--ink); }
+.news-list a { display: grid; gap: 10px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.news-list time { font-family: var(--font-number); }
+.news-list span { font-size: clamp(18px, 3.6vw, 22px); font-weight: 700; }
+
+.line-guide { color: var(--paper); background: var(--line-green); }
+.line-copy { max-width: var(--max); margin: 0 auto; }
+.line-copy h2 { max-width: 9em; }
+.line-copy p { max-width: 42em; margin: 40px 0; font-size: clamp(17px, 3.6vw, 20px); }
+.line-copy a { min-height: 52px; display: flex; width: fit-content; align-items: center; border-bottom: 3px solid currentColor; font-weight: 700; }
+.line-copy::after { content: "LINE"; display: grid; width: 120px; height: 60px; margin-top: 48px; place-items: center; border: 2px solid currentColor; border-radius: 16px; font-family: var(--font-number); font-size: 24px; font-weight: 700; }
+
+.site-footer { padding: 72px var(--side) 112px; color: var(--paper); background: var(--dark); }
+.site-footer > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
+.site-footer > img { width: 112px; margin-left: 0; margin-bottom: 28px; }
+.site-footer p { margin-bottom: 32px; font-weight: 700; }
+.site-footer nav, .footer-languages { display: grid; }
+.site-footer nav a, .footer-languages a { min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid var(--muted); }
+.footer-languages { grid-template-columns: repeat(3, 1fr); margin-top: 32px; }
+.footer-languages a { justify-content: center; }
+.site-footer small { display: block; margin-top: 48px; font-size: 12px; color: var(--line); }
+
+.mobile-action-bar { position: fixed; z-index: 80; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: env(safe-area-inset-bottom); color: var(--paper); background: var(--dark); }
+.mobile-action-bar button { min-height: 64px; border: 0; border-right: 1px solid var(--muted); background: transparent; font-weight: 700; cursor: pointer; }
+.mobile-action-bar button:last-child { border-right: 0; }
+/* スマホ・タブレットでは固定バー（64px）の上にヒーローのボタンを出す */
+.hero-actions { bottom: calc(84px + env(safe-area-inset-bottom)); }
+.hero-content { padding-bottom: 200px; }
+.store-picker { width: min(92vw, 620px); max-height: 78svh; padding: 0; border: 0; color: var(--ink); background: var(--paper); }
+.store-picker::backdrop { background: rgba(23,18,16,.72); }
+.picker-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 20px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.picker-head h2 { font-size: 32px; }
+.picker-head button { width: 48px; height: 48px; border: 1px solid var(--ink); background: var(--paper); cursor: pointer; font-size: 28px; }
+.picker-list { padding: 0 20px 20px; }
+.picker-store { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.picker-store h3 { margin-bottom: 16px; font-size: 24px; }
+.picker-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.picker-actions a { min-height: 48px; display: flex; align-items: center; padding: 8px 16px; border: 1px solid var(--ink); font-weight: 700; }
+.picker-empty { color: var(--muted); }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 700ms ease, transform 700ms cubic-bezier(.22, 1, .36, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* 仮の画像（2026-11-11。AI生成のサンプル。撮影した写真に差し替える） */
+.route-filled { color: var(--paper); background: var(--dark); justify-content: flex-end; }
+.route-filled::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(17,12,10,.85)); }
+.route-filled .sample-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.route-filled > :not(img) { position: relative; z-index: 1; }
+.pizza-placeholder:has(.sample-img), .craft-placeholder:has(.sample-img), .party-placeholder:has(.sample-img) { padding: 0; overflow: hidden; }
+.pizza-placeholder .sample-img, .craft-placeholder .sample-img, .party-placeholder .sample-img { width: 100%; height: 100%; object-fit: cover; }
+.party-placeholder:has(.sample-img) { display: block; position: relative; }
+.party-placeholder .sample-img { position: absolute; inset: 0; }
+
+@media (min-width: 576px) {
+  .hero-content { padding-bottom: 200px; }
+  .hero-actions { left: 50%; right: auto; width: min(680px, calc(100% - 40px)); transform: translateX(-50%); }
+  .route-grid { grid-template-columns: repeat(2, 1fr); }
+  .route-photo { grid-column: 1 / -1; }
+  .route-tall { grid-row: span 2; }
+  .store-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (min-width: 768px) {
-  .fixed-bar { display: none; }
-  .page { padding-bottom: 0; }
+  .site-header { grid-template-columns: 88px 1fr auto; padding: 16px 28px; }
+  .brand { width: 80px; height: 80px; }
+  .language-switch a:not([aria-current]) { display: grid; }
+  .route-grid { grid-template-columns: repeat(12, 1fr); }
+  /* 1段目：お店（写真）とメニューを同じ高さで2つ。2段目：残り3つを同じ幅・同じ高さで（2026-11-11 Claude修正） */
+  .route { min-height: 360px; }
+  .route-photo { grid-column: 1 / 8; }
+  .route-placeholder { grid-column: 8 / 13; }
+  .route-tall { grid-column: 1 / 5; min-height: 360px; }
+  .route-plain { grid-column: 5 / 9; min-height: 360px; }
+  .route-terracotta { grid-column: 9 / 13; min-height: 360px; }
+  .pizza-item { grid-template-columns: 320px 1fr; gap: clamp(36px, 8vw, 112px); }
+  .pizza-item:nth-child(even) { grid-template-columns: 1fr 320px; }
+  .frozen-choices { grid-template-columns: repeat(2, 1fr); }
+  .frozen-business { border-top: 1px solid var(--ink); border-left: 0; }
+  .news-list a { grid-template-columns: 200px 1fr; align-items: center; }
 }
 
-/* === UTILITIES === */
-
-.fade-up {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.6s cubic-bezier(0.215, 0.61, 0.355, 1),
-              transform 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+@media (min-width: 992px) {
+  .site-header { position: absolute; grid-template-columns: 92px 1fr auto; padding: 18px 36px; }
+  .desktop-nav { display: flex; justify-content: center; gap: clamp(16px, 2vw, 34px); }
+  .desktop-nav a { min-height: 48px; display: flex; align-items: center; border-bottom: 2px solid transparent; font-weight: 700; }
+  .desktop-nav a:hover { border-color: var(--accent); }
+  .menu-toggle { display: none; }
+  .mobile-menu { display: none !important; }
+  .hero-image { object-position: center; }
+  .hero-content { padding-bottom: 112px; }
+  .pizza-item { grid-template-columns: 420px 1fr; }
+  .pizza-item:nth-child(even) { grid-template-columns: 1fr 420px; }
+  .craft-panel { min-height: 82svh; }
+  .craft-copy { margin-left: 8vw; }
+  .craft-panel:nth-of-type(odd) .craft-copy { margin-left: auto; margin-right: 8vw; }
+  .party { display: grid; grid-template-columns: 1.1fr .9fr; }
+  .party-placeholder { min-height: 800px; }
+  .party-copy { display: flex; flex-direction: column; justify-content: center; }
+  .mobile-action-bar { display: none; }
+  .hero-actions { bottom: 20px; }
+  .hero-content { padding-bottom: 112px; }
+  .site-footer { padding-bottom: 72px; }
 }
-.fade-up.is-visible { opacity: 1; transform: none; }
+
+@media (min-width: 1200px) {
+  .route { min-height: 420px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fade-up { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .reveal { opacity: 1; transform: none; }
 }
 
-/* フォーカスリングは消さない */
-:focus-visible { outline: 2px solid var(--accent-sub); outline-offset: 2px; }
+/* 下層ページ */
+.page-header { position: absolute; background: linear-gradient(to bottom, rgb(0 0 0 / .55), transparent); }
+.page-header .desktop-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 8px; }
+.page-hero { position: relative; min-height: 58svh; display: grid; place-items: end start; overflow: hidden; color: var(--paper); }
+.page-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.page-hero-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(33 25 21 / .78), rgb(33 25 21 / .12)); }
+.page-hero h1 { position: relative; z-index: 1; max-width: var(--max); margin: 0; padding: 128px var(--side) 64px; font-size: clamp(34px, 8vw, 56px); }
+.page-intro, .page-content, .feature-lead { max-width: var(--max); margin-inline: auto; }
+.page-intro { padding-bottom: 32px; }
+.page-intro p, .lead, .feature-lead > p { max-width: 760px; }
+.anchor-nav { display: flex; gap: 8px; overflow-x: auto; padding: 24px 0 8px; }
+.anchor-nav a { flex: 0 0 auto; min-height: 44px; display: grid; place-items: center; padding: 8px 18px; border-bottom: 2px solid var(--line); font-weight: 700; }
+.menu-group { padding: 48px 0; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.menu-group h2, .page-content > h2, .feature-lead h2 { margin-bottom: 32px; font-size: clamp(30px, 6vw, 48px); }
+.menu-grid { display: grid; gap: 32px; }
+.menu-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.menu-item img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.menu-item h3 { font-size: clamp(22px, 5vw, 32px); }
+.price { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--font-number); font-size: 20px; font-weight: 700; }
+.price small { font-family: var(--font-main); font-size: 12px; font-weight: 400; }
+.simple-menu { list-style: none; margin: 0; padding: 0; }
+.simple-menu li { display: flex; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.simple-menu strong, .big-price { font-family: var(--font-number); color: var(--terracotta); font-size: 24px; }
+.store-detail { display: grid; gap: 28px; padding: 64px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
+.store-detail > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.store-detail h2 { margin-bottom: 20px; }
+.store-detail dl > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.store-detail dt { font-weight: 700; }
+.store-detail dd { margin: 0; }
+.action-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.action-links a, .primary-button { min-height: 48px; display: inline-grid; place-items: center; padding: 10px 20px; border: 1px solid var(--ink); font-weight: 700; }
+.line-button { background: var(--line-green); color: var(--paper); border-color: var(--line-green) !important; }
+.feature-lead { padding-top: clamp(72px, 10vw, 136px); padding-bottom: clamp(72px, 10vw, 136px); }
+.feature-lead ul { font-size: 18px; }
+.three-columns { display: grid; gap: 1px; margin: 32px 0 96px; background: var(--line); }
+.three-columns article { padding: 32px; background: var(--paper); }
+.three-columns h3 { font-size: 24px; }
+.steps { display: grid; gap: 1px; margin: 24px 0 48px; padding-left: 28px; }
+.steps li { padding: 12px 8px; }
+.table-wrap { overflow-x: auto; margin: 24px 0; }
+table { width: 100%; min-width: 620px; border-collapse: collapse; }
+th, td { padding: 16px; border-bottom: 1px solid var(--line); text-align: left; }
+thead th { background: var(--panel); }
+.detail-craft .craft-panel { min-height: 70svh; }
+.news-entry, .faq-list article, .legal-copy > h2 { padding-top: 48px; border-top: 1px solid var(--line); }
+.news-entry h2, .faq-list h2, .legal-copy h2 { margin: 12px 0 20px; font-size: clamp(24px, 5vw, 36px); }
+.news-entry time { font-family: var(--font-number); }
+.faq-list article { padding-bottom: 48px; }
+.faq-list a, .legal-copy a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.legal-copy { max-width: 880px; }
+.legal-copy p, .legal-copy li { max-width: 760px; }
 
-/* アンカー遷移時の見出し位置調整 */
-.area-section { scroll-margin-top: 16px; }
+@media (min-width: 576px) {
+  .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .page-hero h1 { padding-bottom: 88px; }
+  .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .store-detail { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: start; }
+  .three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+  .page-header { position: absolute; }
+  .page-hero { min-height: 62vh; }
+}
 
-/* --- 法務ページ（プライバシーポリシー・サイト利用規約） 2026-08-27新設 --- */
-.legal {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--gutter) clamp(56px, 8vw, 100px);
+/* 2026-11-11 Claude検品で修正：メニューの写真を小さな正方形にして名前の横へ。価格を途中で折り返さない */
+.menu-item:has(img) { grid-template-columns: 120px minmax(0, 1fr); align-items: center; }
+.menu-item:has(img) img { width: 120px; }
+.price span { white-space: nowrap; }
+.simple-menu li { align-items: center; }
+.simple-menu strong { flex: none; white-space: nowrap; font-size: 20px; }
+@media (min-width: 768px) {
+  .menu-item h3 { font-size: 24px; }
 }
-.legal__updated { margin: 18px 0 0; font-size: 13px; color: var(--ink-muted); }
-.legal__section { max-width: 40em; padding: clamp(20px, 3vw, 28px) 0; border-top: 1px solid var(--line); }
-.legal__section:first-child { border-top: none; padding-top: 0; }
-.legal__title { margin: 0 0 12px; font-size: clamp(17px, 2.4vw, 20px); font-weight: 700; letter-spacing: 0.02em; }
-.legal__text { margin: 0 0 12px; font-size: 15px; line-height: 2; color: var(--ink-muted); }
-.legal__text:last-child { margin-bottom: 0; }
-.legal__list { margin: 0 0 12px; padding-left: 1.2em; }
-.legal__list li { font-size: 15px; line-height: 2; color: var(--ink-muted); }
 
-/* フッターの規約リンク */
-.site-footer__legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 14px; }
-.site-footer__legal-link { font-size: 13px; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
-.site-footer__legal-link:hover { color: var(--accent-sub); }
+/* 2026-11-11 Claude検品で修正：人数別セットの表をスマホの幅に収める（横スクロールでプレミアムの列が隠れていた） */
+table { min-width: 0; }
+th, td { padding: 14px 8px; white-space: nowrap; }
+@media (min-width: 768px) { th, td { padding: 16px; } }
 
-/* --- よくある質問 2026-08-28新設 --- */
-/* アコーディオンにせず全問を開いた状態で出す。
-   検索から来た人がページ内検索で目的の答えに辿り着けるようにするため。 */
-.faq {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--gutter) clamp(48px, 7vw, 88px);
+/* Claude検品で修正（2026-11-11 多言語）：タイ語・英語は見出しの改行位置を日本語と同じに固定できないため、折り返しを許す */
+html[lang="th"] h1 span, html[lang="th"] h2 span,
+html[lang="en"] h1 span, html[lang="en"] h2 span { white-space: normal; }
+html[lang="th"] .hero h1 { font-size: clamp(32px, 9vw, 64px); line-height: 1.5; }
+/* 英語の人数別セット表が375pxで右端が切れるため、狭い画面だけ詰める */
+@media (max-width: 400px) { th, td { padding: 12px 5px; font-size: 15px; } }
+html[lang="en"] .hero h1 { font-size: clamp(36px, 10vw, 72px); letter-spacing: .01em; line-height: 1.2; }
+/* 2026-11-11 冷凍ピザを個人販売中心に変更：トップの入口から卸のカードを外したので、残り2枚で横幅を分ける */
+@media (min-width: 992px) {
+  .route-tall { grid-column: 1 / 7; }
+  .route-terracotta { grid-column: 7 / 13; }
 }
-.faq__item {
-  max-width: 42em;
-  padding: clamp(20px, 3vw, 28px) 0;
-  border-top: 1px solid var(--line);
+.frozen-line { color: var(--paper); background: var(--dark); border-color: var(--dark); }
+/* 見出しの最後の1文字だけが次の行に落ちる（「方／へ」）のを防ぐ */
+h1, h2 { text-wrap: balance; }
+/* 冷凍ピザのページ下の「お店で提供したい方へ」をリンクと分かる見た目に */
+.sub-link { margin-top: 24px; }
+.sub-link a { text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
+.sub-link a::after { content: " →"; }
+/* 日本語の見出しは文節で改行する（「焼い／て」のような切れ方を防ぐ） */
+html[lang="ja"] h1, html[lang="ja"] h2 { word-break: auto-phrase; overflow-wrap: anywhere; }
+/* 768〜1199pxでメニューが3列だと、写真の横の文字欄が69pxしかなく料理名が切れるため2列にする（Claude検品 2026-11-11） */
+@media (min-width: 768px) and (max-width: 1199px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 576px) and (max-width: 991px) { .menu-item:has(img) { grid-template-columns: 96px minmax(0, 1fr); } .menu-item:has(img) img { width: 96px; } .menu-item h3 { font-size: 22px; } }
+/* 768〜991pxでも、卸のカードを外した後の2枚（冷凍ピザ・パーティー）で横幅を半分ずつにする */
+@media (min-width: 768px) { .route-tall { grid-column: 1 / 7; } .route-terracotta { grid-column: 7 / 13; } }
+
+/* ===== 2026-11-13 縦の長さを詰める（ちえと指摘：「急がず仕込み」以降が大きすぎる）。修正前は _check/style_before_balance.css ===== */
+/* 余白：セクションの上下と見出し下を約3分の2に */
+.section-pad { padding: clamp(64px, 9vw, 120px) var(--side); }
+.section-heading { margin-bottom: clamp(32px, 5vw, 56px); }
+/* 中身の幅をそろえる（広い画面でも1200pxの中に収める） */
+.craft, .stores { --inner: max(var(--side), calc((100% - var(--max)) / 2)); }
+
+/* まず食べてほしい5枚：1枚1画面の交互配置をやめ、カードの並びに（スマホ2列・PC5列） */
+.pizza-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+.pizza-item, .pizza-item:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; padding: 0; border-top: 0; }
+.pizza-item:nth-child(even) .pizza-placeholder { order: 0; }
+.pizza-item h3 { margin-bottom: 4px; font-size: clamp(17px, 4.4vw, 22px); }
+.pizza-item p { font-size: 15px; line-height: 1.6; }
+.popular .text-link { margin-top: 40px; }
+
+/* 急がず仕込み：見出しだけの色面と、1枚1画面のパネルをやめ、写真つきの3枚のカードに */
+.craft-intro { min-height: 0; padding-bottom: clamp(28px, 4vw, 48px); }
+.craft-panel, .detail-craft .craft-panel { min-height: 0; display: block; padding: 0; color: var(--paper); background: var(--dark); }
+.craft-placeholder { position: relative; inset: auto; aspect-ratio: 16 / 10; }
+.craft-copy, .craft-dark .craft-copy { max-width: none; margin: 0; padding: 20px var(--side) 36px; background: none; }
+.craft-panel:nth-of-type(n) .craft-copy { margin: 0; }
+.craft-copy h3 { margin-bottom: 8px; font-size: clamp(22px, 5vw, 30px); }
+.craft-copy p { font-size: 16px; }
+.craft-link { padding-top: 24px; padding-bottom: 56px; }
+@media (min-width: 768px) {
+  .craft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; padding: 0 var(--inner); }
+  .craft-intro { grid-column: 1 / -1; padding-left: 0; padding-right: 0; background: none; }
+  .craft-copy, .craft-dark .craft-copy { padding: 20px 0 0; }
+  .craft-link { grid-column: 1 / -1; }
+  .detail-craft { padding-top: clamp(64px, 9vw, 120px); }
 }
-.faq__item:first-child { border-top: none; padding-top: 0; }
-.faq__q {
-  margin: 0 0 10px;
-  font-size: clamp(17px, 2.4vw, 21px);
-  font-weight: 700;
-  line-height: 1.6;
-  letter-spacing: 0.01em;
+
+/* 窯の味を好きな場所で：箱の高さを中身に合わせる */
+.frozen-heading { margin-bottom: clamp(32px, 5vw, 56px); }
+.frozen-choice { min-height: 0; gap: 16px; padding: clamp(24px, 4vw, 44px); }
+.frozen-choice h3 { margin-bottom: 8px; font-size: clamp(24px, 5vw, 34px); }
+
+/* パーティー：写真の高さを抑える */
+.party-placeholder { min-height: 0; aspect-ratio: 16 / 10; }
+.party-copy h2 { margin-bottom: 28px; }
+@media (min-width: 992px) { .party-placeholder { min-height: 520px; aspect-ratio: auto; } }
+
+/* 5つの窯：スマホは2列、PCは5店を1段に（地域ごとに幅を分ける） */
+.store-region { margin-bottom: 36px; }
+.store-region h3 { margin-bottom: 16px; padding-bottom: 10px; font-size: clamp(18px, 4vw, 22px); }
+.store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.store-card { gap: 8px; font-size: clamp(15px, 3.8vw, 18px); }
+@media (min-width: 992px) {
+  .stores { display: grid; grid-template-columns: 2fr 1fr 2fr; column-gap: 24px; padding-left: var(--inner); padding-right: var(--inner); }
+  .stores .section-heading { grid-column: 1 / -1; max-width: none; margin-left: 0; margin-right: 0; }
+  .store-region { max-width: none; margin: 0; }
+  .store-grid { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
 }
-.faq__a {
-  margin: 0;
-  font-size: 15px;
-  line-height: 2;
-  color: var(--ink-muted);
+
+/* 入口カード：PCで少し低く */
+@media (min-width: 768px) { .route { min-height: 300px; } }
+@media (min-width: 1200px) { .route { min-height: 340px; } }
+@media (min-width: 768px) { .pizza-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; } }
+@media (min-width: 992px) { .pizza-list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; } }
+/* 「まず食べてほしい」と「急がず仕込み」が同じ黒で続いて境目が消えるため、こだわりはテラコッタの面にする */
+.craft:not(.detail-craft) { background: var(--terracotta); }
+.craft:not(.detail-craft) .craft-panel, .craft:not(.detail-craft) .craft-intro { background: transparent; }
+/* 「ナポリの窯について」のカードは見出しがh2なので、h3と同じ大きさにそろえる */
+.craft-copy h2 { margin-bottom: 8px; font-size: clamp(22px, 5vw, 30px); }
+/* スマホ：入口カードを少し低く、5枚目のピザが1枚だけ残るのを横長カードにする */
+@media (max-width: 767px) {
+  .route { min-height: 210px; }
+  .route-photo { min-height: 300px; }
+  .route-plain, .route-terracotta { min-height: 240px; }
+  .pizza-item:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: center; }
 }
+
+/* ===== 2026-11-13 背景の質感と窯の線画（ちえと指示・案A〜C）。素材はAdobe Stock（しっくい138682902・レンガ307888780・窯379855635）。変更前は _check/before_texture/ ===== */
+/* A. しっくい：白い面を、ごく薄い漆喰壁の質感にする（質感のない純白をやめる） */
+body, .routes, .frozen, .stores { background: #F7F5F0 url("../images/texture/texture-plaster.webp") repeat; background-size: 900px auto; }
+/* B. レンガ：「急がず仕込み」のテラコッタの面に、窯のレンガをうっすら重ねる */
+.craft:not(.detail-craft) { background: var(--terracotta) url("../images/texture/texture-brick.webp") center / cover no-repeat; }
+/* C. 窯の線画：「窯の味を好きな場所で」の見出しの横と、フッター */
+.frozen-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.oven-line { width: min(46vw, 380px); height: auto; flex: none; margin-bottom: -8px; }
+.site-footer { position: relative; overflow: hidden; }
+.footer-oven { position: absolute; right: max(var(--side), calc((100% - var(--max)) / 2)); top: 40px; width: min(40vw, 240px); height: auto; opacity: .45; pointer-events: none; margin: 0 !important; }
+@media (max-width: 575px) { .frozen-heading { align-items: center; } .oven-line { width: 38vw; flex: 0 1 auto; min-width: 0; } .footer-oven { top: 48px; width: 38vw; } }
+
+/* ===== 2026-11-13 白黒のチェック柄（ちえと：ナポリの窯が好んで使う柄。ランシット店の店前の床もこの柄）。修正前は _check/style_before_checker.css ===== */
+:root { --checker: repeating-conic-gradient(var(--dark) 0 25%, #FFFFFF 0 50%) 0 0 / 20px 20px; }
+/* 写真の大見出しのすぐ下と、フッターの上に、2段だけの帯として入れる（面全体には敷かない） */
+.routes, .site-footer { position: relative; }
+.routes::before, .site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 20px; background: var(--checker); }
+.site-footer { padding-top: calc(72px + 20px); }
+@media (max-width: 575px) {
+  :root { --checker: repeating-conic-gradient(var(--dark) 0 25%, #FFFFFF 0 50%) 0 0 / 16px 16px; }
+  .routes::before, .site-footer::before { height: 16px; }
+}
+
+/* ===== 2026-11-13 ナポリの城の線画（Adobe Stock 453465175 卵城・453464901 新城、ちえとが取得）。文字は外し、線は濃い茶、太陽はアクセント色 ===== */
+.naples-art { max-width: var(--max); margin: clamp(40px, 6vw, 72px) auto 0; }
+.naples-art img { display: block; width: min(100%, 760px); height: auto; margin: 0 auto; }
+.feature-lead .naples-art img { width: min(100%, 620px); }
+
+/* ===== 2026-11-13 ちえと指摘「イラストを置くと縦に伸びる。薄くして中身に重ねる」：線画は場所を取らない薄い背景にする。修正前は _check/before_overlay/ ===== */
+/* 窯の線画：見出しの横に並べず、見出しの右後ろに薄く重ねる */
+.frozen-heading { position: relative; display: block; }
+.frozen-heading h2 { position: relative; z-index: 1; }
+.oven-line { position: absolute; z-index: 0; right: 0; top: 50%; transform: translateY(-50%); width: min(44vw, 440px); margin: 0; opacity: .2; pointer-events: none; }
+/* 卵城：お知らせの一覧の後ろ、右下に薄く */
+.news { position: relative; overflow: hidden; }
+.news > :not(.naples-art) { position: relative; z-index: 1; }
+.news .naples-art { position: absolute; z-index: 0; right: max(var(--side), calc((100% - var(--max)) / 2)); bottom: 0; width: min(64vw, 760px); margin: 0; opacity: .16; pointer-events: none; }
+.news .naples-art img { width: 100%; }
+/* 新城：「ナポリの窯について」の冒頭の文の後ろ、右に薄く */
+.feature-lead { position: relative; overflow: hidden; }
+.feature-lead > :not(.naples-art) { position: relative; z-index: 1; }
+.feature-lead .naples-art { position: absolute; z-index: 0; right: max(var(--side), calc((100% - var(--max)) / 2)); top: 50%; transform: translateY(-50%); width: min(60vw, 560px); margin: 0; opacity: .16; pointer-events: none; }
+.feature-lead .naples-art img { width: 100%; }
+@media (max-width: 575px) {
+  .oven-line { width: 58vw; right: 0; opacity: .16; }
+  .news .naples-art, .feature-lead .naples-art { width: 92vw; opacity: .12; }
+}
+
+/* ===== 2026-11-13 文字の見直し（ちえと指示）。修正前は _check/before_type_line/ ===== */
+/* タイ語の見出しを、日本語の明朝体と同じ雰囲気のNoto Serif Thaiに（本文はNoto Sans Thaiのまま） */
+html[lang="th"] h1, html[lang="th"] h2, html[lang="th"] h3 { font-family: "Noto Serif Thai", "Noto Sans Thai", serif; font-weight: 700; }
+/* 「税込」などの注記：12pxは小さすぎるので13px（タイ語は14px）。タイ語は日本語の書体で出ていたのを直す */
+.price small, .pizza-item small, .menu-item small { font-size: 13px; }
+html[lang="th"] small { font-family: "Noto Sans Thai", sans-serif; font-size: 14px; }
+/* 英語の見出し：日本語向けの字間（.04em）を詰める */
+html[lang="en"] h1, html[lang="en"] h2, html[lang="en"] h3 { letter-spacing: .005em; }
+/* メニュー：PCの3列で「ナポリスペシャ／ル」と最後の1文字が落ちるため、料理名を少し小さく、写真を少し小さく */
+@media (min-width: 1200px) { .menu-item:has(img) { grid-template-columns: 104px minmax(0, 1fr); } .menu-item:has(img) img { width: 104px; } .menu-item h3 { font-size: 21px; } }
+/* 下のページの大見出し：スマホで「プライバシーポリシー」が2行目に1文字半だけ落ちるため、スマホだけ小さく */
+.page-hero h1 { font-size: clamp(28px, 7.6vw, 56px); }
+
+/* ===== LINEの段：大きさの割に寂しいので、スタンプカードの見本を置く（文字を使わない図なので翻訳は不要） ===== */
+.line-copy::after { content: none; }
+.line-guide { display: grid; gap: 40px; padding-left: max(var(--side), calc((100% - var(--max)) / 2)); padding-right: max(var(--side), calc((100% - var(--max)) / 2)); }
+.line-copy { max-width: none; margin: 0; }
+.line-copy p { margin: 28px 0; }
+.line-copy a { min-height: 56px; padding: 0 28px; border: 2px solid currentColor; border-radius: 999px; }
+.stamp-card { position: relative; width: min(100%, 460px); padding: 40px 28px 28px; border-radius: 16px; color: var(--ink); background: #FFFFFF; box-shadow: 0 18px 40px rgba(0, 0, 0, .18); }
+.stamp-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; border-radius: 16px 16px 0 0; background: var(--checker); }
+.stamp-card__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.stamp-card__grid span { display: grid; aspect-ratio: 1; place-items: center; border: 2px dashed #CFC5BD; border-radius: 50%; }
+.stamp-card__grid .is-stamped { border: 0; color: #FFFFFF; background: var(--terracotta); transform: rotate(-8deg); }
+.stamp-card__logo { position: absolute; right: 16px; bottom: -28px; width: 72px; height: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,.2)); }
+@media (min-width: 992px) {
+  .line-guide { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 64px; }
+  .stamp-card { justify-self: end; transform: rotate(2deg); }
+}
+/* 小見出しも、最後の1文字だけが次の行に落ちないように（h1・h2と同じ扱い） */
+h3 { text-wrap: balance; }
+html[lang="ja"] h3 { word-break: auto-phrase; overflow-wrap: anywhere; }
+/* タブレット幅（768〜1199px）：3列のこだわりカードと、店舗の詳細の店名が1文字落ちるため小さく */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .craft-copy h3, .craft-copy h2 { font-size: 22px; }
+  .store-detail h2 { font-size: 28px; }
+}
+/* カタカナの料理名・地名（「ナポリスペシャル」「パトゥムターニー」）は途中で折れないので、狭い列では文字を小さくして1行に収める */
+@media (min-width: 992px) and (max-width: 1279px) { .pizza-item h3, .store-region h3 { font-size: 19px; } }
+@media (max-width: 359px) { .pizza-item h3, .menu-item h3 { font-size: 17px; } .page-hero h1 { font-size: 26px; } }
+
+/* ===== 2026-11-19 ちえと指示：ボタンの統一・ナポリの窯についての作り直し。修正前は _check/before_about_redo/ ===== */
+/* ボタン：LINE・電話・地図などの行動ボタンを、すべて同じ丸い形・同じ高さにそろえる */
+.primary-button, .action-links a, .line-copy a {
+  min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 32px; border: 2px solid var(--ink); border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1.2;
+}
+.line-button { background: var(--line-green); color: #FFFFFF; border-color: var(--line-green) !important; }
+.primary-button + p { margin-top: 14px; }
+.page-content .primary-button { margin-top: 12px; }
+/* トップのLINEの段：緑の面の上なので、白地に緑文字の同じ形のボタン */
+.line-copy a { color: var(--line-green); background: #FFFFFF; border-color: #FFFFFF; }
+/* フッターの運営会社リンク */
+.site-footer p a { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ナポリの窯について：余白を広げ、冒頭の文を2段に */
+.about-lead-page .feature-lead, .feature-lead:has(.naples-art) { padding-top: clamp(88px, 12vw, 160px); padding-bottom: clamp(88px, 12vw, 160px); }
+.feature-lead:has(.naples-art) p { max-width: 34em; font-size: clamp(16px, 2.2vw, 18px); line-height: 2; }
+.detail-craft { padding-bottom: clamp(48px, 7vw, 96px); }
+.about-stores-section { padding-top: clamp(88px, 12vw, 160px); padding-bottom: clamp(88px, 12vw, 160px); }
+.about-stores-section > h2, .about-stores-section > p { max-width: var(--max); margin-left: auto; margin-right: auto; }
+.about-stores { max-width: var(--max); margin: clamp(32px, 5vw, 56px) auto 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+.about-store { display: grid; gap: 6px; }
+.about-store img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.about-store a { margin-top: 6px; font-size: 17px; font-weight: 700; }
+.about-store span { color: var(--muted); font-size: 14px; }
+.about-company { max-width: var(--max); margin: clamp(48px, 7vw, 80px) auto 0; padding-top: 32px; border-top: 1px solid var(--line); }
+.about-company p { margin-bottom: 8px; }
+.about-actions { max-width: var(--max); margin: 32px auto 0; display: flex; flex-wrap: wrap; gap: 12px; }
+@media (min-width: 768px) { .about-stores { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .about-stores { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.about-company .text-link { margin: 0; }
+/* 画像の無かった段に写真（Codexの仮画像）を入れる */
+.lead-figure, .page-figure { margin: 32px 0 0; }
+.lead-figure img, .page-figure img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.page-figure { margin: 8px 0 32px; }
+@media (min-width: 992px) {
+  .feature-lead:has(.lead-figure) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-items: center; padding-left: max(var(--side), calc((100% - var(--max)) / 2)); padding-right: max(var(--side), calc((100% - var(--max)) / 2)); }
+  .feature-lead:has(.lead-figure) > :not(.lead-figure) { grid-column: 1; max-width: none; margin-left: 0; margin-right: 0; }
+  .feature-lead:has(.lead-figure) > .lead-figure { grid-column: 2; grid-row: 1 / span 20; margin: 0; }
+}
+/* トップのパーティーの入口カード：写真の上に文字。上の短文は下にまとめる */
+.route-terracotta.route-filled { justify-content: flex-end; gap: 12px; }
+.route-terracotta.route-filled > span { color: var(--paper); font-size: 16px; }
+/* 長いカタカナの料理名・器具名が最後の1文字だけ落ちないように（スマホのメニュー、タブレットの3列） */
+@media (max-width: 575px) { .menu-item:has(img) h3 { font-size: 20px; } }
+@media (min-width: 768px) and (max-width: 1199px) { .three-columns h3 { font-size: 22px; } }
+/* 2列の段のボタンが横いっぱいに伸びないように */
+.feature-lead:has(.lead-figure) > a { justify-self: start; }
+/* トップのパーティーの入口カード：他のカードと同じく、案内の文を大きく、行き先名を小さく */
+.route-terracotta.route-filled > span { font-size: inherit; font-weight: 700; line-height: 1.5; }
+.route-terracotta.route-filled > strong { font-size: 16px; font-weight: 500; }
+
+/* ===== 2026-11-19 ちえと指示：下層ページの余白をそろえ、単調さをなくす。修正前は _check/style_before_spacing.css ===== */
+/* 余白の物差し：見出しの下・文と文の間・文と部品の間・段と段の間の4つだけを使う */
+:root { --gap-head: clamp(24px, 3vw, 32px); --gap-text: 16px; --gap-item: 28px; --gap-block: clamp(20px, 3vw, 32px); }
+.feature-lead h2, .content-block h2 { margin: 0 0 var(--gap-head); font-size: clamp(28px, 5vw, 44px); }
+.feature-lead > *, .content-block > * { margin-top: 0; margin-bottom: 0; }
+.feature-lead > * + *, .content-block > * + * { margin-top: var(--gap-text); }
+.feature-lead > h2 + *, .content-block > h2 + * { margin-top: 0; }
+.feature-lead > :is(ul, ol, a, .big-price, .table-wrap, .three-columns, .steps, .page-figure, .lead-figure),
+.content-block > :is(ul, ol, a, .table-wrap, .three-columns, .steps, .page-figure),
+.feature-lead > :is(ul, ol, a, .table-wrap, .three-columns, .steps) + *,
+.content-block > :is(ul, ol, a, .table-wrap, .three-columns, .steps, .page-figure) + * { margin-top: var(--gap-item); }
+.feature-lead > h2 + .big-price { margin-top: 0; }
+.feature-lead > .primary-button + p, .content-block > .primary-button + p { margin-top: 12px; color: var(--muted); font-size: 15px; }
+.page-content .primary-button { margin-top: var(--gap-item); }
+.content-block > .sub-link { margin-top: 16px; }
+.sub-link a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+
+/* 見出しごとの段：薄い色の面の上に、白いカードを並べる。面の上端にお店のチェック柄 */
+.page-blocks { position: relative; max-width: none; display: grid; gap: var(--gap-block); padding-left: max(var(--side), calc((100% - var(--max)) / 2)); padding-right: max(var(--side), calc((100% - var(--max)) / 2)); background: var(--panel); }
+.page-blocks::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 20px; background: var(--checker); }
+.content-block { padding: clamp(28px, 5vw, 56px); border-radius: 16px; background: var(--paper); }
+.content-block .three-columns { margin: 0; gap: 16px; background: none; }
+.content-block .three-columns article { padding: 24px; border-radius: 12px; background: var(--panel); }
+.content-block .three-columns h3 { margin-bottom: 8px; }
+.content-block .three-columns p { margin: 0; }
+.content-block .table-wrap { margin: 0; }
+.content-block .page-figure { margin: 0; }
+.content-block .page-figure img { border-radius: 12px; }
+@media (min-width: 768px) { .content-block .three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* PC：見出しを左、中身を右に置く2段組み */
+@media (min-width: 992px) {
+  .content-block { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 56px; align-items: start; }
+  .content-block > * { grid-column: 2; }
+  .content-block > h2 { grid-column: 1; grid-row: 1 / span 20; margin: 0; font-size: clamp(28px, 3vw, 36px); }
+  .content-block > h2 + * { margin-top: 0; }
+  .content-block > :is(a.primary-button) { justify-self: start; }
+}
+/* 手順：番号を丸の中に。線で区切らず、番号と文で読ませる */
+.steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; font-weight: 500; }
+.steps li::before { content: counter(step); display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: #FFFFFF; background: var(--terracotta); font-family: var(--font-number); font-weight: 700; }
+/* 表：角を丸め、見出しの行に色 */
+.content-block table { min-width: 520px; overflow: hidden; border-radius: 12px; }
+.content-block thead th { color: #FFFFFF; background: var(--ink); }
+.content-block td:nth-child(n+3) { font-family: var(--font-number); font-weight: 700; }
+/* 段の中の3枚のカードは幅が狭いので、小見出しを小さく（「エアフライヤー」の最後の1文字が落ちるため） */
+@media (min-width: 768px) { .content-block .three-columns h3 { font-size: 18px; } }
+/* スマホで表の幅にカードが押し広げられないように（表は枠の中で横にスクロール） */
+.page-blocks { grid-template-columns: minmax(0, 1fr); }
+
+/* ===== 2026-11-19 ちえと指示：全ページの余白・見出し・枠線を同じ物差しに。修正前は _check/style_before_all_pages.css ===== */
+/* 旧い個別の線・余白を、カード方式に統一（カードの中には罫線を引かない） */
+.page-blocks > .content-block { padding: clamp(28px, 5vw, 56px); border: 0; scroll-margin-top: 24px; }
+.page-blocks > .content-block.reveal { transform: none; }
+/* 見出しを上に置く段（メニュー・お店・お知らせ）。中身が広いので左右2段組みにしない */
+@media (min-width: 992px) {
+  .content-block.is-stacked { display: block; }
+  .content-block.is-stacked > * { grid-column: auto; }
+  .content-block.is-stacked > h2 { margin: 0 0 var(--gap-head); font-size: clamp(28px, 3vw, 40px); }
+  .store-detail.content-block.is-stacked { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); column-gap: 56px; align-items: start; }
+}
+.content-block.is-stacked > h2 + * { margin-top: 0; }
+/* メニュー：カード内のメニュー行は罫線をやめ、行の間隔だけで区切る */
+.menu-group.content-block { padding: clamp(28px, 5vw, 56px); }
+.menu-group .menu-grid { gap: 28px 32px; }
+.menu-group .menu-item { padding: 0; border: 0; }
+.menu-group .simple-menu li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.menu-group .simple-menu li:last-child { border-bottom: 0; }
+.page-intro > * { margin-top: 0; margin-bottom: 0; }
+.page-intro > * + * { margin-top: var(--gap-text); }
+.page-intro > .anchor-nav { margin-top: var(--gap-item); padding: 0 0 8px; }
+.anchor-nav a { border-bottom-color: var(--terracotta); }
+/* お店：写真と情報を1枚のカードに。住所・表の間隔を物差しに合わせる */
+.store-detail.content-block { gap: var(--gap-item); }
+.store-detail.content-block > div > h2 { margin: 0 0 var(--gap-text); font-size: clamp(26px, 3vw, 32px); }
+.store-detail.content-block > div > * + * { margin-top: var(--gap-text); }
+.store-detail.content-block > img { border-radius: 12px; }
+.store-detail dl { margin: 0; }
+.store-detail .action-links { margin-top: var(--gap-item); }
+/* お知らせ：日付→見出し→本文 */
+.news-entry time { display: block; margin-bottom: 8px; color: var(--muted); font-size: 15px; }
+.page-blocks .news-entry h2 { margin: 0 0 var(--gap-text); font-size: clamp(22px, 4vw, 32px); }
+/* よくある質問・規約：見出し左、本文右の2段組み（冷凍ピザなどと同じ） */
+.faq-list.page-blocks, .legal-copy.page-blocks { max-width: none; }
+.legal-copy p, .legal-copy li, .faq-list p { max-width: none; }
+.content-block > ul { padding-left: 1.4em; }
+.content-block li + li { margin-top: 6px; }
+.faq-list .content-block > p + p { margin-top: var(--gap-text); }
+/* 見出しの大きさ：見出し左のカードは3種類（ヒーロー・段の見出し・小見出し）だけ */
+.legal-copy .content-block > h2, .faq-list .content-block > h2 { font-size: clamp(22px, 2.6vw, 30px); }
+@media (max-width: 991px) { .legal-copy .content-block > h2, .faq-list .content-block > h2 { font-size: clamp(22px, 5vw, 28px); } }
+/* スマホではカードの左右の余白を詰める（長いカタカナの料理名が1文字落ちないように） */
+@media (max-width: 575px) { .content-block, .page-blocks > .content-block, .menu-group.content-block { padding: 24px 18px; } .menu-group .menu-item h3 { font-size: 18px; } }
+@media (max-width: 359px) { .menu-group .menu-item h3 { font-size: 16px; } .feature-lead h2, .content-block h2 { font-size: 24px; } }
+
+/* ===== 2026-11-19 ちえと指示：トップとナポリの窯についても、下層ページと同じ物差しに。修正前は _check/style_before_top_about.css ===== */
+:root { --gap-sechead: clamp(32px, 4vw, 48px); --radius: 16px; }
+/* 段の見出し：大きさと下の余白をすべてそろえる */
+.section-heading, .frozen-heading { max-width: var(--max); margin: 0 auto var(--gap-sechead); }
+.section-heading h2, .frozen-heading h2, .craft-intro h2, .party h2, .party-copy h2, .line-copy h2 { margin: 0; font-size: clamp(28px, 5vw, 44px); }
+.text-link, .craft-link { margin-top: var(--gap-sechead); border-bottom-width: 2px; font-size: 18px; }
+/* 入口のカード・写真は角を丸める */
+.route { border-radius: var(--radius); }
+/* まず食べてほしい5枚：薄い面の上に白いカード */
+.popular { color: var(--ink); background: var(--panel); }
+.pizza-list { gap: 16px; }
+.pizza-item, .pizza-item:nth-child(even) { padding: 12px 12px 20px; border-radius: var(--radius); background: var(--paper); }
+.pizza-item .pizza-placeholder { border-radius: 12px; overflow: hidden; }
+.pizza-item h3 { margin: 4px 8px 6px; }
+.pizza-item > div:last-child { padding: 0 8px; }
+.pizza-item p { color: var(--terracotta); }
+.pizza-item small { color: var(--muted); }
+.popular .text-link { color: var(--ink); }
+/* 窯の味を好きな場所で：丸い面のカード */
+.frozen-choices { gap: 20px; }
+.frozen-choice { min-height: 340px; border: 0; border-radius: var(--radius); background: var(--panel); }
+.frozen-choice.frozen-line { color: var(--paper); background: var(--ink); }
+.frozen-choice h3 { margin-bottom: var(--gap-text); }
+.frozen-choice strong { color: var(--terracotta); }
+.frozen-choice.frozen-line strong { color: var(--accent); }
+.frozen-choice > span { border-bottom-width: 2px; }
+/* パーティー：薄い面の上に、写真と文を1枚の白いカードに */
+.party { display: grid; color: var(--ink); background: var(--panel); padding: clamp(64px, 9vw, 120px) max(var(--side), calc((100% - var(--max)) / 2)); }
+.party-placeholder, .party-placeholder:has(.sample-img) { min-height: 0; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+.party .party-copy { max-width: none; margin: 0; padding: clamp(28px, 5vw, 56px); border-radius: 0 0 var(--radius) var(--radius); background: var(--paper); }
+.party-copy h2 { margin-bottom: var(--gap-head); }
+.party-copy p { margin: 0; font-size: 16px; }
+.party-copy > * + * { margin-top: var(--gap-text); }
+.party-copy .text-link { margin: var(--gap-item) 0 0; }
+@media (min-width: 992px) {
+  .party { grid-template-columns: 1.1fr .9fr; }
+  .party-placeholder, .party-placeholder:has(.sample-img) { min-height: 480px; border-radius: var(--radius) 0 0 var(--radius); }
+  .party .party-copy { display: flex; flex-direction: column; justify-content: center; border-radius: 0 var(--radius) var(--radius) 0; }
+}
+/* お店：地域の見出しの線をやめ、写真を丸める */
+.store-region { margin-bottom: clamp(40px, 6vw, 56px); }
+.store-region:last-child { margin-bottom: 0; }
+.store-region h3 { margin: 0 0 var(--gap-text); padding-bottom: 0; border-bottom: 0; font-size: clamp(18px, 4vw, 22px); }
+@media (min-width: 992px) { .store-region { margin-bottom: 0; } .store-card { font-size: 17px; } }
+.store-card img { border-radius: 12px; }
+/* お知らせ：白いカードの中に一覧 */
+.news-list { padding: 8px clamp(20px, 4vw, 40px); border-top: 0; border-radius: var(--radius); background: var(--paper); }
+.news-list a { padding: 22px 0; }
+.news-list a:last-child { border-bottom: 0; }
+.news-list time { color: var(--muted); font-size: 15px; }
+.news-list span { font-size: clamp(17px, 3.2vw, 20px); }
+/* LINEの段：見出し・本文の余白を物差しに */
+.line-copy p { margin: var(--gap-head) 0 var(--gap-item); font-size: 16px; }
+.line-copy a { border-bottom-width: 2px; }
+/* 急がず仕込み：見出し・コピーの大きさを下層ページに合わせる */
+.craft-intro { min-height: 0; padding-bottom: var(--gap-sechead); }
+.craft-copy h3, .craft-copy h2 { margin-bottom: var(--gap-text); font-size: clamp(22px, 3vw, 28px); }
+.craft-copy p { font-size: 16px; }
+.craft-link { padding-top: var(--gap-sechead); padding-bottom: var(--gap-sechead); }
+/* ナポリの窯について：下層ページと同じカード。店舗の段は見出しを上に置く */
+.about-stores-block .about-stores { max-width: none; margin: var(--gap-item) 0 0; }
+.about-stores-block .about-company { max-width: none; margin: var(--gap-item) 0 0; padding-top: 0; border-top: 0; }
+.about-stores-block .about-actions { max-width: none; margin: var(--gap-item) 0 0; }
+.about-store img { border-radius: 12px; }
+.content-block .page-figure img { aspect-ratio: 16 / 9; }
+.party { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 992px) { .party { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
+.pizza-item h3 { margin: 4px 0 6px; font-size: clamp(15px, 4.2vw, 22px); }
+@media (min-width: 992px) { .pizza-item h3 { font-size: 19px; } }
+@media (min-width: 1280px) { .pizza-item h3 { font-size: 22px; } }
+
+/* 2026-12-16 審査で直した点：長い商品名が1文字だけ次の行に落ちる／お店ページの導入の1行に余白が大きすぎる */
+.pizza-item h3, .pizza-item:nth-child(even) h3 { margin-inline: 2px; letter-spacing: 0; font-size: clamp(14px, 3.8vw, 19px); }
+.pizza-item > div:last-child { padding-inline: 4px; }
+.page-intro.section-pad { padding-block: 40px 24px; }
+@media (min-width: 992px) and (max-width: 1279px) { .pizza-list { gap: 12px; } .pizza-item, .pizza-item:nth-child(even) { padding-inline: 8px; } .pizza-item h3, .pizza-item:nth-child(even) h3 { font-size: 15px; } .pizza-item > div:last-child { padding-inline: 0; } }
+@media (max-width: 359px) { .pizza-list { gap: 10px; } .pizza-item, .pizza-item:nth-child(even) { padding-inline: 8px; } .pizza-item h3, .pizza-item:nth-child(even) h3 { font-size: 13px; margin-inline: 0; } .pizza-item > div:last-child { padding-inline: 0; } }
