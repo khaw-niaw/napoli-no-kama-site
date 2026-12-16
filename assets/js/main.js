@@ -260,3 +260,82 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   revealItems.forEach((item) => revealObserver.observe(item));
 }
+
+// ---- アクセス解析（GA4）----
+// 本番ドメインでだけ読み込む（確認用URLや手元の画面で本番の数字を汚さない）。測定IDは data/analytics.json の1か所。
+const ga4 = document.querySelector('meta[name="ga4"]');
+function loadAnalytics() {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  const config = {};
+  // ?internal=1 で一度開いた端末（店・自分）は印を付けて送り、GA4のフィルタで除く
+  try {
+    if (new URLSearchParams(location.search).get('internal') === '1') localStorage.setItem('napoli_internal', '1');
+    if (localStorage.getItem('napoli_internal') === '1') config.traffic_type = 'internal';
+  } catch (error) { /* 保存できないブラウザでは印を付けない */ }
+  window.gtag('js', new Date());
+  window.gtag('config', ga4.content, config);
+  const loader = document.createElement('script');
+  loader.async = true;
+  loader.src = `https://www.googletagmanager.com/gtag/js?id=${ga4.content}`;
+  document.head.append(loader);
+}
+
+// プライバシーポリシーの文面どおり、同意された場合だけ解析を読み込む。選択はこの端末に保存する
+function askConsent() {
+  const text = {
+    ja: ['サイト改善のため、Cookieを使ったアクセス解析を行っています。', '同意する', '拒否する', '詳しく見る', '/privacy'],
+    th: ['เว็บไซต์นี้ใช้คุกกี้เพื่อวิเคราะห์การเข้าชมและปรับปรุงเว็บไซต์', 'ยอมรับ', 'ปฏิเสธ', 'รายละเอียด', '/th/privacy'],
+    en: ['We use cookies for analytics to improve this website.', 'Accept', 'Decline', 'Details', '/en/privacy']
+  }[locale];
+  const banner = document.createElement('section');
+  banner.className = 'consent';
+  banner.setAttribute('aria-label', 'Cookie');
+  const message = document.createElement('p');
+  message.textContent = `${text[0]} `;
+  const more = document.createElement('a');
+  more.href = text[4];
+  more.textContent = text[3];
+  message.append(more);
+  const actions = document.createElement('div');
+  ['granted', 'denied'].forEach((choice, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = text[index + 1];
+    button.addEventListener('click', () => {
+      try { localStorage.setItem('napoli_consent', choice); } catch (error) { /* 次の画面でもう一度たずねる */ }
+      banner.remove();
+      if (choice === 'granted') loadAnalytics();
+    });
+    actions.append(button);
+  });
+  banner.append(message, actions);
+  document.body.append(banner);
+}
+
+if (ga4 && location.hostname === ga4.dataset.host) {
+  let choice = null;
+  try { choice = localStorage.getItem('napoli_consent'); } catch (error) { /* 毎回たずねる */ }
+  if (choice === 'granted') loadAnalytics();
+  else if (choice !== 'denied') askConsent();
+}
+
+// 来店・注文につながるクリックを1回1イベントで送る。どの店かはリンク先と店舗データの照合で決める
+function contactEvent(href) {
+  for (const store of STORES) {
+    const app = Object.keys(store.delivery).find((key) => store.delivery[key] === href);
+    if (app) return ['delivery_click', { delivery_app: app.toLowerCase(), store: store.id }];
+    if (href === store.line) return ['line_click', { store: store.id }];
+    if (href === store.map) return ['map_click', { store: store.id }];
+    if (href === `tel:${store.phone.replace(/-/g, '')}`) return ['tel_click', { store: store.id }];
+  }
+  if (href.startsWith('tel:')) return ['tel_click', {}];
+  if (/^https:\/\/(line\.me|lin\.ee)\//.test(href)) return ['line_click', {}];
+  return null;
+}
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  const found = link && contactEvent(link.getAttribute('href'));
+  if (found && typeof window.gtag === 'function') window.gtag('event', ...found);
+});

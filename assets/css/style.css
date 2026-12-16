@@ -760,3 +760,16 @@ html[lang="ja"] h3 { word-break: auto-phrase; overflow-wrap: anywhere; }
 .page-intro.section-pad { padding-block: 40px 24px; }
 @media (min-width: 992px) and (max-width: 1279px) { .pizza-list { gap: 12px; } .pizza-item, .pizza-item:nth-child(even) { padding-inline: 8px; } .pizza-item h3, .pizza-item:nth-child(even) h3 { font-size: 15px; } .pizza-item > div:last-child { padding-inline: 0; } }
 @media (max-width: 359px) { .pizza-list { gap: 10px; } .pizza-item, .pizza-item:nth-child(even) { padding-inline: 8px; } .pizza-item h3, .pizza-item:nth-child(even) h3 { font-size: 13px; margin-inline: 0; } .pizza-item > div:last-child { padding-inline: 0; } }
+
+/* ===== 2026-12-16 アクセス解析の同意（下の操作バーの上に重ねる） ===== */
+.consent { position: fixed; z-index: 90; right: 0; left: 0; bottom: calc(64px + env(safe-area-inset-bottom)); display: grid; gap: 12px; padding: 16px var(--side); background: var(--paper); border-top: 1px solid var(--line); }
+.consent p { margin: 0; font-size: 13px; line-height: 1.7; }
+.consent a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.consent div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.consent button { min-height: 44px; padding: 0 24px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.consent button:first-child { background: var(--ink); color: var(--paper); }
+@media (min-width: 768px) {
+  .consent { grid-template-columns: 1fr auto; align-items: center; }
+  .consent div { grid-template-columns: 140px 140px; }
+}
+@media (min-width: 992px) { .consent { bottom: 0; } }
