@@ -773,3 +773,10 @@ html[lang="ja"] h3 { word-break: auto-phrase; overflow-wrap: anywhere; }
   .consent div { grid-template-columns: 140px 140px; }
 }
 @media (min-width: 992px) { .consent { bottom: 0; } }
+
+/* AI画像の「イメージ」表記（2026-12-19） */
+.img-note { position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 3px 9px; border-radius: 3px; background: rgb(0 0 0 / .6); color: #fff; font-size: 11px; line-height: 1.5; letter-spacing: .04em; pointer-events: none; }
+.img-note::before { content: "イメージ"; }
+html[lang="th"] .img-note::before { content: "ภาพประกอบ"; }
+html[lang="en"] .img-note::before { content: "Image"; }
+.route-filled > .img-note { position: absolute; top: 10px; right: 10px; bottom: auto; left: auto; width: auto; }
