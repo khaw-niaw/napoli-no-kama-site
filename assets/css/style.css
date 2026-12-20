@@ -780,3 +780,14 @@ html[lang="ja"] h3 { word-break: auto-phrase; overflow-wrap: anywhere; }
 html[lang="th"] .img-note::before { content: "ภาพประกอบ"; }
 html[lang="en"] .img-note::before { content: "Image"; }
 .route-filled > .img-note { position: absolute; top: 10px; right: 10px; bottom: auto; left: auto; width: auto; }
+
+/* ===== 2026-12-20 ちえと指示：店を選ぶ窓のボタンも、他の行動ボタンと同じ丸形・同じ高さ（56px・2px線）にそろえる ===== */
+.picker-actions a {
+  min-height: 56px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 32px; border: 2px solid var(--ink); border-radius: 999px; font-size: 16px; line-height: 1.2;
+}
+.picker-head button {
+  width: 56px; height: 56px; flex: none; display: grid; place-items: center; padding: 0;
+  border: 2px solid var(--ink); border-radius: 50%; font-size: 28px; line-height: 1;
+}
+.picker-head button:focus-visible { outline-offset: 3px; }
