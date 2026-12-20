@@ -797,3 +797,17 @@ html[lang="en"] .img-note::before { content: "Image"; }
 @media (max-width: 480px) {
   .picker-actions a, .action-links a { min-width: calc(50% - 5px); }
 }
+
+/* ===== 2026-12-20 ちえと指示：パソコンだけ、丸形ボタンにマウスを載せると色が反転する（スマホは変えない） ===== */
+.primary-button, .action-links a, .picker-actions a, .line-copy a, .picker-head button {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .primary-button:hover, .action-links a:hover, .picker-actions a:hover, .picker-head button:hover {
+    background: var(--ink); color: var(--paper); border-color: var(--ink);
+  }
+  .action-links a.line-button:hover, .primary-button.line-button:hover {
+    background: #05A847; color: #FFFFFF; border-color: #05A847 !important;
+  }
+  .line-copy a:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+}
