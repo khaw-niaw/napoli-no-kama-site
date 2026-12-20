@@ -791,3 +791,9 @@ html[lang="en"] .img-note::before { content: "Image"; }
   border: 2px solid var(--ink); border-radius: 50%; font-size: 28px; line-height: 1;
 }
 .picker-head button:focus-visible { outline-offset: 3px; }
+
+/* ===== 2026-12-20 ちえと指示：丸形ボタンは幅もそろえる（文字数でばらつかないよう最小幅を共通にする） ===== */
+.picker-actions a, .action-links a { min-width: 168px; }
+@media (max-width: 480px) {
+  .picker-actions a, .action-links a { min-width: calc(50% - 5px); }
+}
